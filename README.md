@@ -1,4 +1,4 @@
-# Nginx Static Template
+# ByteScale
 
 [![Deploy with OpenShip](https://openship.io/deploy.svg)](https://openship.io/deploy?repo=b3duZXIvcmVwbw)
 
