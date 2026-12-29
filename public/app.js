@@ -6,6 +6,17 @@
   const BYTE = 8n;
   const SVG_NS = "http://www.w3.org/2000/svg";
 
+  const THEME_STORAGE_KEY = "bytescale-theme";
+  const THEME_COLORS = {
+    light: "#fafafa",
+    dark: "#0b0b0c"
+  };
+  const THEME_LABELS = {
+    auto: "Auto",
+    light: "Light",
+    dark: "Dark"
+  };
+
   const UNITS = [
     // Base units
     { id: "b",   name: "Bit",      group: "base",         bits: 1n },
@@ -75,6 +86,30 @@
 
   function isFinePointer() {
     return Boolean(window.matchMedia && window.matchMedia("(pointer: fine)").matches);
+  }
+
+  function validThemeMode(value) {
+    return value === "light" || value === "dark" ? value : "auto";
+  }
+
+  function readStoredThemeMode() {
+    try {
+      return validThemeMode(window.localStorage.getItem(THEME_STORAGE_KEY));
+    } catch {
+      return "auto";
+    }
+  }
+
+  function saveThemeMode(mode) {
+    try {
+      if (mode === "auto") {
+        window.localStorage.removeItem(THEME_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+      }
+    } catch {
+      // Ignore storage write errors (private browsing / restricted origins)
+    }
   }
 
   // Exact non-negative decimal/scientific parser returning BigInt rational num/den
@@ -302,6 +337,17 @@
   }
 
   // DOM References
+  const themeWrap = document.getElementById("themeWrap");
+  const themeBtn = document.getElementById("themeBtn");
+  const themeMenu = document.getElementById("themeMenu");
+  const themeAutoHint = document.getElementById("themeAutoHint");
+  const themeColorMeta =
+    document.getElementById("themeColorMeta") ||
+    document.querySelector('meta[name="theme-color"]');
+  const themeOptions = themeMenu
+    ? Array.from(themeMenu.querySelectorAll("[data-theme-choice]"))
+    : [];
+
   const helpWrap = document.getElementById("helpWrap");
   const helpBtn = document.getElementById("helpBtn");
   const helpPopover = document.getElementById("helpPopover");
@@ -320,11 +366,142 @@
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  // Accessible Help Popover
+  // Hybrid Auto / Manual Theme Controller (fallback default: light)
+  const themeMediaQuery =
+    typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-color-scheme: dark)")
+      : null;
+
+  let currentThemeMode = "auto";
+
+  function getSystemTheme() {
+    try {
+      if (themeMediaQuery && themeMediaQuery.matches) {
+        return "dark";
+      }
+    } catch {
+      // Fall back to light theme
+    }
+    return "light";
+  }
+
+  function applyTheme(mode, shouldSave, shouldAnnounce) {
+    const normalized = validThemeMode(mode);
+    const systemTheme = getSystemTheme();
+    const effective = normalized === "auto" ? systemTheme : normalized;
+
+    currentThemeMode = normalized;
+    if (shouldSave) {
+      saveThemeMode(normalized);
+    }
+
+    const root = document.documentElement;
+    root.dataset.themeMode = normalized;
+    root.dataset.theme = effective;
+
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute("content", THEME_COLORS[effective]);
+    }
+
+    const label =
+      normalized === "auto"
+        ? `Theme: Auto (${THEME_LABELS[effective]})`
+        : `Theme: ${THEME_LABELS[normalized]}`;
+
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-label", label);
+      themeBtn.title = label;
+    }
+
+    if (themeAutoHint) {
+      themeAutoHint.textContent = THEME_LABELS[systemTheme];
+    }
+
+    themeOptions.forEach((option) => {
+      const isSelected = option.dataset.themeChoice === normalized;
+      option.setAttribute("aria-checked", String(isSelected));
+    });
+
+    if (shouldAnnounce && liveRegion) {
+      liveRegion.textContent =
+        normalized === "auto"
+          ? `Theme set to Auto (${THEME_LABELS[effective]})`
+          : `Theme set to ${THEME_LABELS[normalized]}`;
+    }
+  }
+
+  function setThemeMenuOpen(isOpen) {
+    if (!themeBtn || !themeMenu) return;
+    if (isOpen) {
+      setHelpOpen(false);
+    }
+    themeBtn.setAttribute("aria-expanded", String(isOpen));
+    themeMenu.hidden = !isOpen;
+  }
+
   function setHelpOpen(isOpen) {
     if (!helpBtn || !helpPopover) return;
+    if (isOpen && themeBtn && themeMenu) {
+      themeBtn.setAttribute("aria-expanded", "false");
+      themeMenu.hidden = true;
+    }
     helpBtn.setAttribute("aria-expanded", String(isOpen));
     helpPopover.hidden = !isOpen;
+  }
+
+  function focusThemeOption(index) {
+    if (!themeOptions.length) return;
+    const bounded = (index + themeOptions.length) % themeOptions.length;
+    themeOptions[bounded].focus();
+  }
+
+  if (themeBtn && themeMenu && themeWrap) {
+    themeBtn.addEventListener("click", () => {
+      const isOpen = themeBtn.getAttribute("aria-expanded") === "true";
+      setThemeMenuOpen(!isOpen);
+    });
+
+    themeBtn.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      setThemeMenuOpen(true);
+      if (event.key === "ArrowUp") {
+        focusThemeOption(themeOptions.length - 1);
+      } else {
+        const checkedIndex = themeOptions.findIndex(
+          (opt) => opt.getAttribute("aria-checked") === "true"
+        );
+        focusThemeOption(checkedIndex >= 0 ? checkedIndex : 0);
+      }
+    });
+
+    themeMenu.addEventListener("keydown", (event) => {
+      const currentIndex = themeOptions.indexOf(document.activeElement);
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        focusThemeOption(currentIndex + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        focusThemeOption(currentIndex - 1);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        focusThemeOption(0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        focusThemeOption(themeOptions.length - 1);
+      } else if (event.key === "Tab") {
+        setThemeMenuOpen(false);
+      }
+    });
+
+    themeOptions.forEach((option) => {
+      option.addEventListener("click", () => {
+        const choice = option.dataset.themeChoice;
+        applyTheme(choice, true, true);
+        setThemeMenuOpen(false);
+        themeBtn.focus();
+      });
+    });
   }
 
   if (helpBtn && helpPopover && helpWrap) {
@@ -332,21 +509,53 @@
       const isOpen = helpBtn.getAttribute("aria-expanded") === "true";
       setHelpOpen(!isOpen);
     });
-
-    document.addEventListener("click", (event) => {
-      if (helpPopover.hidden) return;
-      if (!helpWrap.contains(event.target)) {
-        setHelpOpen(false);
-      }
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !helpPopover.hidden) {
-        setHelpOpen(false);
-        helpBtn.focus();
-      }
-    });
   }
+
+  document.addEventListener("click", (event) => {
+    if (themeMenu && !themeMenu.hidden && themeWrap && !themeWrap.contains(event.target)) {
+      setThemeMenuOpen(false);
+    }
+    if (helpPopover && !helpPopover.hidden && helpWrap && !helpWrap.contains(event.target)) {
+      setHelpOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (themeMenu && !themeMenu.hidden) {
+      setThemeMenuOpen(false);
+      themeBtn.focus();
+      return;
+    }
+    if (helpPopover && !helpPopover.hidden) {
+      setHelpOpen(false);
+      helpBtn.focus();
+    }
+  });
+
+  function handleSystemThemeChange() {
+    if (themeAutoHint) {
+      themeAutoHint.textContent = THEME_LABELS[getSystemTheme()];
+    }
+    if (currentThemeMode === "auto") {
+      applyTheme("auto", false, false);
+    }
+  }
+
+  if (themeMediaQuery) {
+    if (typeof themeMediaQuery.addEventListener === "function") {
+      themeMediaQuery.addEventListener("change", handleSystemThemeChange);
+    } else if (typeof themeMediaQuery.addListener === "function") {
+      themeMediaQuery.addListener(handleSystemThemeChange);
+    }
+  }
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
+    applyTheme(readStoredThemeMode(), false, false);
+  });
+
+  applyTheme(readStoredThemeMode(), false, false);
 
   // Open reference disclosure when clicking Guide nav link
   document.querySelectorAll("a[data-open-guide='true']").forEach((link) => {
