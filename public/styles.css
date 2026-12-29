@@ -2,6 +2,9 @@
   /* Light theme tokens (default fallback) */
   color-scheme: light;
 
+  /* UI scale: 1.25 = 125% (was 100%). Every rem-based size grows with it. */
+  --ui-scale: 1.25;
+
   --bg: #fafafa;
   --surface: #ffffff;
   --surface-raised: #ffffff;
@@ -98,7 +101,8 @@
 }
 
 html {
-  font-size: 100%;
+  /* 125% root size: all rem-based sizes scale up by 1.25 */
+  font-size: calc(var(--ui-scale) * 100%);
   background-color: var(--bg);
   overflow-x: clip;
   scroll-padding-top: calc(var(--header-height) + var(--space-4));
