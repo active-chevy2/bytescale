@@ -1,26 +1,804 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="A clean, self-hosted static website served by Nginx." />
-  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
-  <title>My Site</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css" />
+  <meta name="description" content="ByteScale — an instant, exact digital data unit converter for bits, Bytes, SI decimal (1,000), and IEC binary (1,024) units." />
+  <meta name="theme-color" content="#09090b" />
+  <title>ByteScale — Digital Data Unit Converter</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            surface: "#111114",
+            surfaceHover: "#16161a",
+            borderSubtle: "rgba(255, 255, 255, 0.08)",
+            borderStrong: "rgba(255, 255, 255, 0.16)",
+            accent: "#6366f1"
+          },
+          fontFamily: {
+            sans: [
+              "ui-sans-serif",
+              "system-ui",
+              "-apple-system",
+              "BlinkMacSystemFont",
+              "\"Segoe UI\"",
+              "Roboto",
+              "sans-serif"
+            ],
+            mono: [
+              "ui-monospace",
+              "SFMono-Regular",
+              "Menlo",
+              "Monaco",
+              "Consolas",
+              "\"Liberation Mono\"",
+              "monospace"
+            ]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      color-scheme: dark;
+      background-color: #09090b;
+    }
+
+    body {
+      background-color: #09090b;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -15%, rgba(99, 102, 241, 0.14), transparent 70%),
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.05), transparent 45%);
+      background-repeat: no-repeat;
+    }
+
+    /* Subtle tooltip animation for copy feedback */
+    .copy-tooltip {
+      opacity: 0;
+      transform: translate(-50%, 4px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+
+    .copy-btn.copied .copy-tooltip {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn.copied .icon-copy {
+      display: none;
+    }
+
+    .copy-btn.copied .icon-check {
+      display: block;
+    }
+
+    /* Details chevron rotation */
+    details[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .chevron {
+      transition: transform 180ms ease;
+    }
+
+    /* Clean dark native select styling */
+    select option,
+    select optgroup {
+      background-color: #111114;
+      color: #f4f4f5;
+    }
+  </style>
 </head>
-<body>
-  <div class="page">
-    <main class="card">
-      <p class="badge">Online</p>
-      <h1>My Site</h1>
-      <p class="lead">Your static HTML site is running cleanly on Nginx.</p>
+<body class="min-h-screen text-zinc-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-100">
+  <div class="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-8 sm:px-6 sm:py-12">
+
+    <!-- Header -->
+    <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 shadow-lg shadow-black/40">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="4" stroke="#818cf8" stroke-width="1.75" />
+            <path d="M7.5 15V9m4.5 6v-3m4.5 3V9" stroke="#e4e4e7" stroke-width="1.75" stroke-linecap="round" />
+            <circle cx="12" cy="9" r="1" fill="#34d399" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold tracking-tight text-zinc-50 sm:text-xl">ByteScale</h1>
+          <p class="text-xs text-zinc-400 sm:text-sm">Exact digital data unit converter — bits, Bytes, decimal &amp; binary</p>
+        </div>
+      </div>
+
+      <div class="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-zinc-900/70 px-3 py-1 text-xs text-zinc-400 sm:flex">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+        <span>Press</span>
+        <kbd class="rounded border border-white/10 bg-zinc-800 px-1.5 py-0.5 font-mono text-[11px] text-zinc-200">/</kbd>
+        <span>to focus</span>
+      </div>
+    </header>
+
+    <main class="flex-1 space-y-6">
+      <!-- Quick Presets -->
+      <section aria-label="Quick presets">
+        <div class="mb-2 flex items-center gap-2">
+          <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Quick Presets</span>
+        </div>
+        <div id="presetsBar" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- Input Hero Card -->
+      <section class="rounded-2xl border border-borderSubtle bg-surface/90 p-5 shadow-2xl shadow-black/40 backdrop-blur-sm sm:p-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <div class="min-w-0 flex-1">
+            <label for="valueInput" class="mb-2 block text-xs font-medium text-zinc-400">
+              Value to convert
+            </label>
+            <div class="relative flex items-center">
+              <input
+                id="valueInput"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                spellcheck="false"
+                value="100"
+                placeholder="Enter a number (e.g. 100 or 4.7)"
+                class="w-full rounded-xl border border-borderSubtle bg-zinc-950/80 py-3.5 pl-4 pr-11 font-mono text-2xl font-medium tracking-tight text-zinc-50 placeholder-zinc-600 tabular-nums transition focus:border-indigo-500/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 sm:text-3xl"
+              />
+              <button
+                id="clearBtn"
+                type="button"
+                aria-label="Clear value"
+                title="Clear value"
+                class="absolute right-3 flex h-7 w-7 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-white/[0.06] hover:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full sm:w-64">
+            <label for="unitSelect" class="mb-2 block text-xs font-medium text-zinc-400">
+              Input unit
+            </label>
+            <div class="relative">
+              <select
+                id="unitSelect"
+                class="w-full appearance-none rounded-xl border border-borderSubtle bg-zinc-950/80 py-3.5 pl-4 pr-10 text-sm font-medium text-zinc-100 transition focus:border-indigo-500/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 sm:py-[1.125rem] sm:text-base"
+              ></select>
+              <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status / Exact Base Readout -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3.5 text-xs">
+          <p id="statusMessage" class="font-mono text-zinc-400 tabular-nums"></p>
+          <span class="text-zinc-500">Click any unit label to switch input unit</span>
+        </div>
+      </section>
+
+      <!-- Base Units Strip -->
+      <section aria-label="Base units" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div id="baseUnitsContainer" class="contents"></div>
+      </section>
+
+      <!-- Responsive 2x2 Results Grid -->
+      <section aria-label="Converted units" id="cardsGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></section>
+
+      <!-- Collapsible "How it works" Legend -->
+      <details class="group rounded-2xl border border-borderSubtle bg-surface/60 transition hover:border-borderStrong">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-zinc-200 select-none [&::-webkit-details-marker]:hidden">
+          <div class="flex items-center gap-2.5">
+            <svg class="h-4 w-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4M12 8h.01" />
+            </svg>
+            <span>How it works: B vs b &amp; 1,000 vs 1,024</span>
+          </div>
+          <svg class="chevron h-4 w-4 shrink-0 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div class="grid grid-cols-1 gap-4 border-t border-white/[0.06] px-5 py-4 text-xs leading-relaxed text-zinc-400 sm:grid-cols-3 sm:text-[13px]">
+          <div>
+            <h3 class="mb-1 font-semibold text-zinc-200">Byte (<span class="font-mono">B</span>) vs bit (<span class="font-mono">b</span>)</h3>
+            <p>
+              Capital <span class="font-mono text-zinc-200">B</span> means <strong class="font-medium text-zinc-200">Byte</strong>.
+              Lowercase <span class="font-mono text-zinc-200">b</span> means <strong class="font-medium text-zinc-200">bit</strong>.
+              There are <strong class="font-medium text-zinc-200">8 bits in 1 Byte</strong> (<span class="font-mono">1 B = 8 b</span>).
+              File sizes usually use Bytes, while internet speeds use bits — so a <span class="font-mono text-zinc-200">100 Mb</span> (Mbps) connection moves up to <span class="font-mono text-zinc-200">12.5 MB</span> per second.
+            </p>
+          </div>
+          <div>
+            <h3 class="mb-1 font-semibold text-zinc-200">Decimal (<span class="font-mono">1,000</span>) vs Binary (<span class="font-mono">1,024</span>)</h3>
+            <p>
+              Units without an <span class="font-mono text-zinc-200">i</span> (<span class="font-mono">KB, MB, GB, TB, PB</span>) multiply by <strong class="font-medium text-zinc-200">1,000</strong> (SI decimal).
+              Units with an <span class="font-mono text-zinc-200">i</span> (<span class="font-mono">KiB, MiB, GiB, TiB, PiB</span>) multiply by <strong class="font-medium text-zinc-200">1,024</strong> (IEC binary).
+              That is why a <span class="font-mono text-zinc-200">1 TB</span> drive shows up as about <span class="font-mono text-zinc-200">931.32 GiB</span> in operating systems that count in binary.
+            </p>
+          </div>
+          <div>
+            <h3 class="mb-1 font-semibold text-zinc-200">Exact conversion maths</h3>
+            <p>
+              Every value is converted to exact <strong class="font-medium text-zinc-200">bits</strong> first using arbitrary-precision integers (<span class="font-mono">BigInt</span>), then divided by the target unit's exact bit value:
+              <span class="mt-1.5 block rounded-lg border border-white/[0.06] bg-zinc-950/70 px-2.5 py-1.5 font-mono text-[11px] text-zinc-300">
+                1 MB = 8 × 1,000² = 8,000,000 b<br />
+                1 MiB = 8 × 1,024² = 8,388,608 b
+              </span>
+            </p>
+          </div>
+        </div>
+      </details>
     </main>
-    <footer class="footer">
-      <p>&copy; <span id="year">2026</span> My Site</p>
+
+    <!-- Accessible live feedback for screen readers -->
+    <div id="liveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Footer -->
+    <footer class="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-5 text-xs text-zinc-500">
+      <p>&copy; <span id="year">2026</span> ByteScale</p>
+      <p>Exact BigInt base-bit conversion · Copy buttons copy raw values without commas</p>
     </footer>
   </div>
-  <script src="/app.js" defer></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const KILO = 1000n;
+      const KIBI = 1024n;
+      const BYTE = 8n;
+
+      const UNITS = [
+        // Base Units
+        { id: "b",   name: "Bit",      group: "base",         bits: 1n },
+        { id: "B",   name: "Byte",     group: "base",         bits: BYTE },
+
+        // Decimal Bytes (Powers of 1,000)
+        { id: "KB",  name: "Kilobyte", group: "decimalBytes", bits: BYTE * KILO ** 1n },
+        { id: "MB",  name: "Megabyte", group: "decimalBytes", bits: BYTE * KILO ** 2n },
+        { id: "GB",  name: "Gigabyte", group: "decimalBytes", bits: BYTE * KILO ** 3n },
+        { id: "TB",  name: "Terabyte", group: "decimalBytes", bits: BYTE * KILO ** 4n },
+        { id: "PB",  name: "Petabyte", group: "decimalBytes", bits: BYTE * KILO ** 5n },
+
+        // Binary Bytes (Powers of 1,024)
+        { id: "KiB", name: "Kibibyte", group: "binaryBytes",  bits: BYTE * KIBI ** 1n },
+        { id: "MiB", name: "Mebibyte", group: "binaryBytes",  bits: BYTE * KIBI ** 2n },
+        { id: "GiB", name: "Gibibyte", group: "binaryBytes",  bits: BYTE * KIBI ** 3n },
+        { id: "TiB", name: "Tebibyte", group: "binaryBytes",  bits: BYTE * KIBI ** 4n },
+        { id: "PiB", name: "Pebibyte", group: "binaryBytes",  bits: BYTE * KIBI ** 5n },
+
+        // Decimal Bits (Powers of 1,000)
+        { id: "Kb",  name: "Kilobit",  group: "decimalBits",  bits: KILO ** 1n },
+        { id: "Mb",  name: "Megabit",  group: "decimalBits",  bits: KILO ** 2n },
+        { id: "Gb",  name: "Gigabit",  group: "decimalBits",  bits: KILO ** 3n },
+        { id: "Tb",  name: "Terabit",  group: "decimalBits",  bits: KILO ** 4n },
+        { id: "Pb",  name: "Petabit",  group: "decimalBits",  bits: KILO ** 5n },
+
+        // Binary Bits (Powers of 1,024)
+        { id: "Kib", name: "Kibibit",  group: "binaryBits",   bits: KIBI ** 1n },
+        { id: "Mib", name: "Mebibit",  group: "binaryBits",   bits: KIBI ** 2n },
+        { id: "Gib", name: "Gibibit",  group: "binaryBits",   bits: KIBI ** 3n },
+        { id: "Tib", name: "Tebibit",  group: "binaryBits",   bits: KIBI ** 4n },
+        { id: "Pib", name: "Pebibit",  group: "binaryBits",   bits: KIBI ** 5n }
+      ];
+
+      const UNIT_MAP = new Map(UNITS.map((u) => [u.id, u]));
+
+      const GROUPS = [
+        {
+          id: "decimalBytes",
+          title: "Decimal Bytes",
+          badge: "SI · 1,000ⁿ",
+          dotClass: "bg-emerald-400",
+          badgeClass: "text-emerald-300/90 bg-emerald-500/10 border-emerald-500/20"
+        },
+        {
+          id: "binaryBytes",
+          title: "Binary Bytes",
+          badge: "IEC · 1,024ⁿ",
+          dotClass: "bg-sky-400",
+          badgeClass: "text-sky-300/90 bg-sky-500/10 border-sky-500/20"
+        },
+        {
+          id: "decimalBits",
+          title: "Decimal Bits",
+          badge: "SI · 1,000ⁿ",
+          dotClass: "bg-amber-400",
+          badgeClass: "text-amber-300/90 bg-amber-500/10 border-amber-500/20"
+        },
+        {
+          id: "binaryBits",
+          title: "Binary Bits",
+          badge: "IEC · 1,024ⁿ",
+          dotClass: "bg-violet-400",
+          badgeClass: "text-violet-300/90 bg-violet-500/10 border-violet-500/20"
+        }
+      ];
+
+      const SELECT_GROUPS = [
+        { id: "base",         label: "Base Units" },
+        { id: "decimalBytes", label: "Decimal Bytes (Powers of 1,000)" },
+        { id: "binaryBytes",  label: "Binary Bytes (Powers of 1,024)" },
+        { id: "decimalBits",  label: "Decimal Bits (Powers of 1,000)" },
+        { id: "binaryBits",   label: "Binary Bits (Powers of 1,024)" }
+      ];
+
+      const PRESETS = [
+        { label: "100 Mbps Internet", value: "100", unit: "Mb" },
+        { label: "1 TB Hard Drive",   value: "1",   unit: "TB" },
+        { label: "16 GiB RAM",        value: "16",  unit: "GiB" },
+        { label: "4.7 GB DVD",        value: "4.7", unit: "GB" },
+        { label: "1 Gbps Fibre",      value: "1",   unit: "Gb" },
+        { label: "512 GiB SSD",       value: "512", unit: "GiB" }
+      ];
+
+      // Exact non-negative decimal/scientific parser returning BigInt rational num/den
+      function parseToRational(raw) {
+        const cleaned = raw.trim().replace(/,/g, "").replace(/\s+/g, "");
+        if (!cleaned) return { status: "empty" };
+        if (cleaned.startsWith("-")) return { status: "negative" };
+
+        const match = cleaned.match(/^\+?(\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?$/);
+        if (!match) return { status: "invalid" };
+
+        let mantissa = match[1];
+        const exp = match[2] ? parseInt(match[2], 10) : 0;
+
+        if (!Number.isFinite(exp) || Math.abs(exp) > 1000) {
+          return { status: "overflow" };
+        }
+
+        let fracDigits = 0;
+        if (mantissa.includes(".")) {
+          const parts = mantissa.split(".");
+          fracDigits = parts[1].length;
+          mantissa = parts[0] + parts[1];
+        }
+
+        mantissa = mantissa.replace(/^0+/, "") || "0";
+        if (mantissa.length > 64) {
+          return { status: "overflow" };
+        }
+        if (mantissa === "0") {
+          return { status: "ok", num: 0n, den: 1n };
+        }
+
+        const totalExp = exp - fracDigits;
+        if (Math.abs(totalExp) > 1000) {
+          return { status: "overflow" };
+        }
+
+        let num = BigInt(mantissa);
+        let den = 1n;
+
+        if (totalExp >= 0) {
+          num *= 10n ** BigInt(totalExp);
+        } else {
+          den = 10n ** BigInt(-totalExp);
+        }
+
+        return { status: "ok", num, den };
+      }
+
+      // Format positive BigInt rational num/den cleanly
+      function formatRational(num, den) {
+        if (num === 0n) {
+          return { display: "0", copyValue: "0" };
+        }
+
+        // Order of magnitude: floor(log10(num / den))
+        const q = num / den;
+        let mag = 0;
+
+        if (q >= 1n) {
+          mag = q.toString().length - 1;
+        } else {
+          let scaled = num;
+          let k = 0;
+          const diff = den.toString().length - num.toString().length;
+          if (diff > 1) {
+            k = diff - 1;
+            scaled = num * (10n ** BigInt(k));
+          }
+          while (scaled < den) {
+            scaled *= 10n;
+            k += 1;
+          }
+          mag = -k;
+        }
+
+        function divideRounded(n, d, dp) {
+          if (dp >= 0) {
+            const scaledNum = n * (10n ** BigInt(dp));
+            const rem = scaledNum % d;
+            let res = scaledNum / d;
+            if (rem * 2n >= d) res += 1n;
+            return res;
+          }
+          const scaledDen = d * (10n ** BigInt(-dp));
+          const rem = n % scaledDen;
+          let res = n / scaledDen;
+          if (rem * 2n >= scaledDen) res += 1n;
+          return res;
+        }
+
+        function trimZeros(str) {
+          return str.replace(/0+$/, "");
+        }
+
+        function addCommas(intStr) {
+          return intStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function formatScientific(n, d, magnitude, sigDigits) {
+          const dp = sigDigits - 1 - magnitude;
+          let scaled = divideRounded(n, d, dp);
+          let exp = magnitude;
+          const threshold = 10n ** BigInt(sigDigits);
+          if (scaled >= threshold) {
+            scaled /= 10n;
+            exp += 1;
+          }
+          const digits = scaled.toString();
+          const intPart = digits[0];
+          const fracPart = trimZeros(digits.slice(1));
+          const mantissa = fracPart ? `${intPart}.${fracPart}` : intPart;
+          return `${mantissa}e${exp >= 0 ? "+" : ""}${exp}`;
+        }
+
+        function formatFixed(n, d, maxDecimals) {
+          const scaled = divideRounded(n, d, maxDecimals);
+          const factor = 10n ** BigInt(maxDecimals);
+          const intPart = scaled / factor;
+          const fracRaw = (scaled % factor).toString().padStart(maxDecimals, "0");
+          const fracPart = trimZeros(fracRaw);
+          return {
+            plain: fracPart ? `${intPart.toString()}.${fracPart}` : intPart.toString(),
+            formatted: fracPart
+              ? `${addCommas(intPart.toString())}.${fracPart}`
+              : addCommas(intPart.toString())
+          };
+        }
+
+        // High-precision raw copy string (no commas)
+        let copyValue;
+        if (mag >= 15 || mag <= -7) {
+          copyValue = formatScientific(num, den, mag, 10);
+        } else {
+          const copyDecimals = mag >= 0 ? 8 : Math.min(12, Math.abs(mag) + 7);
+          copyValue = formatFixed(num, den, copyDecimals).plain;
+        }
+
+        // Scientific notation only for extreme values
+        if (mag >= 15) {
+          return { display: formatScientific(num, den, mag, 6), copyValue };
+        }
+        if (mag <= -7) {
+          return { display: formatScientific(num, den, mag, 5), copyValue };
+        }
+
+        let displayDecimals;
+        if (mag >= 6) displayDecimals = 2;
+        else if (mag >= 3) displayDecimals = 4;
+        else if (mag >= 0) displayDecimals = 6;
+        else displayDecimals = Math.min(10, Math.abs(mag) + 4);
+
+        const fixed = formatFixed(num, den, displayDecimals);
+        // Handle rounding carry across 10^15 boundary
+        if (fixed.plain.split(".")[0].length - 1 >= 15) {
+          return { display: formatScientific(num, den, mag + 1, 6), copyValue };
+        }
+
+        return { display: fixed.formatted, copyValue };
+      }
+
+      // Clipboard helper with fallback for HTTP/LAN/file:// origins
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.top = "-9999px";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        if (!ok) {
+          throw new Error("Copy command failed");
+        }
+      }
+
+      function createCopyButton(unitId) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-transparent text-zinc-500 transition hover:border-white/[0.08] hover:bg-white/[0.06] hover:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:cursor-not-allowed disabled:opacity-30";
+        btn.setAttribute("aria-label", `Copy ${unitId} value`);
+        btn.title = `Copy raw ${unitId} value`;
+        btn.innerHTML = `
+          <span class="copy-tooltip absolute -top-8 left-1/2 whitespace-nowrap rounded-md border border-emerald-500/30 bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-emerald-300 shadow-lg shadow-black/50">Copied!</span>
+          <svg class="icon-copy h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <svg class="icon-check h-3.5 w-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        `;
+        return btn;
+      }
+
+      // DOM References
+      const valueInput = document.getElementById("valueInput");
+      const unitSelect = document.getElementById("unitSelect");
+      const clearBtn = document.getElementById("clearBtn");
+      const presetsBar = document.getElementById("presetsBar");
+      const statusMessage = document.getElementById("statusMessage");
+      const baseUnitsContainer = document.getElementById("baseUnitsContainer");
+      const cardsGrid = document.getElementById("cardsGrid");
+      const liveRegion = document.getElementById("liveRegion");
+      const yearEl = document.getElementById("year");
+
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      const rowRefs = new Map();
+      const presetButtons = [];
+      const copyTimers = new WeakMap();
+
+      // Populate unit selector grouped cleanly
+      SELECT_GROUPS.forEach((group) => {
+        const optgroup = document.createElement("optgroup");
+        optgroup.label = group.label;
+        UNITS.filter((u) => u.group === group.id).forEach((unit) => {
+          const opt = document.createElement("option");
+          opt.value = unit.id;
+          opt.textContent = `${unit.id} — ${unit.name}`;
+          optgroup.appendChild(opt);
+        });
+        unitSelect.appendChild(optgroup);
+      });
+      unitSelect.value = "MB";
+
+      // Build Quick Presets bar
+      PRESETS.forEach((preset) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rounded-full border border-white/[0.08] bg-zinc-900/70 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-zinc-800/80 hover:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/40";
+        btn.textContent = preset.label;
+        btn.addEventListener("click", () => {
+          valueInput.value = preset.value;
+          unitSelect.value = preset.unit;
+          update();
+          valueInput.focus();
+        });
+        presetsBar.appendChild(btn);
+        presetButtons.push({ btn, preset });
+      });
+
+      function buildUnitRow(unit, isBase) {
+        const row = document.createElement("div");
+        row.className = isBase
+          ? "flex items-center justify-between gap-3 rounded-xl border border-borderSubtle bg-surface/80 px-4 py-3 transition hover:border-borderStrong"
+          : "flex items-center justify-between gap-3 rounded-lg border border-transparent px-2.5 py-2 transition hover:bg-white/[0.03]";
+
+        const labelBtn = document.createElement("button");
+        labelBtn.type = "button";
+        labelBtn.title = `Set ${unit.id} (${unit.name}) as input unit`;
+        labelBtn.className = "flex shrink-0 items-baseline gap-2 rounded-md text-left transition hover:text-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/40";
+        labelBtn.innerHTML = `
+          <span class="font-mono text-sm font-semibold text-zinc-100">${unit.id}</span>
+          <span class="${isBase ? "inline" : "hidden sm:inline"} text-xs text-zinc-500">${unit.name}</span>
+        `;
+        labelBtn.addEventListener("click", () => {
+          const currentUnit = unitSelect.value;
+          if (currentUnit === unit.id) {
+            valueInput.focus();
+            return;
+          }
+          const copyVal = rowRefs.get(unit.id)?.copyBtn.dataset.copy;
+          unitSelect.value = unit.id;
+          if (copyVal && valueInput.value.trim() !== "") {
+            // Preserve the physical size only when valid? Better to just switch the input unit so user keeps their typed value cleanly:
+            // Keeping the typed value mirrors normal converter dropdown switching.
+          }
+          update();
+          valueInput.focus();
+        });
+
+        const rightWrap = document.createElement("div");
+        rightWrap.className = "flex min-w-0 items-center gap-1.5";
+
+        const valEl = document.createElement("span");
+        valEl.className = "truncate font-mono text-sm font-medium text-zinc-100 tabular-nums";
+        valEl.textContent = "—";
+
+        const copyBtn = createCopyButton(unit.id);
+        copyBtn.addEventListener("click", async () => {
+          const textToCopy = copyBtn.dataset.copy;
+          if (!textToCopy || copyBtn.disabled) return;
+          try {
+            await copyText(textToCopy);
+            copyBtn.classList.add("copied");
+            liveRegion.textContent = `Copied ${textToCopy} ${unit.id}`;
+            if (copyTimers.has(copyBtn)) {
+              clearTimeout(copyTimers.get(copyBtn));
+            }
+            const timer = setTimeout(() => {
+              copyBtn.classList.remove("copied");
+            }, 1400);
+            copyTimers.set(copyBtn, timer);
+          } catch {
+            liveRegion.textContent = "Unable to copy to clipboard";
+          }
+        });
+
+        rightWrap.appendChild(valEl);
+        rightWrap.appendChild(copyBtn);
+        row.appendChild(labelBtn);
+        row.appendChild(rightWrap);
+
+        rowRefs.set(unit.id, { rowEl: row, valEl, copyBtn, isBase });
+        return row;
+      }
+
+      // Build Base Units strip (bit, Byte)
+      UNITS.filter((u) => u.group === "base").forEach((unit) => {
+        baseUnitsContainer.appendChild(buildUnitRow(unit, true));
+      });
+
+      // Build 2x2 Cards Grid
+      GROUPS.forEach((group) => {
+        const card = document.createElement("article");
+        card.className = "rounded-2xl border border-borderSubtle bg-surface/90 p-4 shadow-xl shadow-black/30 transition hover:border-borderStrong sm:p-5";
+
+        const header = document.createElement("div");
+        header.className = "mb-3 flex items-center justify-between gap-2 border-b border-white/[0.06] pb-3";
+        header.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full ${group.dotClass}"></span>
+            <h2 class="text-sm font-semibold text-zinc-100">${group.title}</h2>
+          </div>
+          <span class="rounded-full border px-2 py-0.5 font-mono text-[11px] font-medium ${group.badgeClass}">${group.badge}</span>
+        `;
+
+        const list = document.createElement("div");
+        list.className = "space-y-1";
+        UNITS.filter((u) => u.group === group.id).forEach((unit) => {
+          list.appendChild(buildUnitRow(unit, false));
+        });
+
+        card.appendChild(header);
+        card.appendChild(list);
+        cardsGrid.appendChild(card);
+      });
+
+      function highlightActivePreset(rawVal, unitId) {
+        const trimmed = rawVal.trim().replace(/,/g, "");
+        presetButtons.forEach(({ btn, preset }) => {
+          const isActive = trimmed === preset.value && unitId === preset.unit;
+          btn.classList.toggle("border-indigo-500/60", isActive);
+          btn.classList.toggle("bg-indigo-500/15", isActive);
+          btn.classList.toggle("text-indigo-200", isActive);
+          btn.classList.toggle("border-white/[0.08]", !isActive);
+          btn.classList.toggle("bg-zinc-900/70", !isActive);
+          btn.classList.toggle("text-zinc-300", !isActive);
+        });
+      }
+
+      function setEmptyOutputs() {
+        UNITS.forEach((unit) => {
+          const ref = rowRefs.get(unit.id);
+          ref.valEl.textContent = "—";
+          ref.valEl.title = "";
+          ref.copyBtn.dataset.copy = "";
+          ref.copyBtn.disabled = true;
+        });
+      }
+
+      function update() {
+        const raw = valueInput.value;
+        const fromUnitId = unitSelect.value;
+        const fromUnit = UNIT_MAP.get(fromUnitId);
+
+        clearBtn.classList.toggle("invisible", raw.length === 0);
+        highlightActivePreset(raw, fromUnitId);
+
+        // Highlight active input unit row
+        UNITS.forEach((unit) => {
+          const ref = rowRefs.get(unit.id);
+          const isActive = unit.id === fromUnitId;
+          if (ref.isBase) {
+            ref.rowEl.classList.toggle("border-indigo-500/50", isActive);
+            ref.rowEl.classList.toggle("bg-indigo-500/10", isActive);
+            ref.rowEl.classList.toggle("border-borderSubtle", !isActive);
+            ref.rowEl.classList.toggle("bg-surface/80", !isActive);
+          } else {
+            ref.rowEl.classList.toggle("bg-indigo-500/10", isActive);
+            ref.rowEl.classList.toggle("border-indigo-500/30", isActive);
+            ref.rowEl.classList.toggle("border-transparent", !isActive);
+          }
+        });
+
+        const parsed = parseToRational(raw);
+        if (parsed.status !== "ok") {
+          setEmptyOutputs();
+          statusMessage.className = "font-mono tabular-nums " + (parsed.status === "empty" ? "text-zinc-500" : "text-amber-400");
+          if (parsed.status === "empty") {
+            statusMessage.textContent = "Enter a value above to see all conversions.";
+          } else if (parsed.status === "negative") {
+            statusMessage.textContent = "Data sizes cannot be negative. Enter 0 or a positive number.";
+          } else if (parsed.status === "overflow") {
+            statusMessage.textContent = "Number is too large or has too many digits to calculate safely.";
+          } else {
+            statusMessage.textContent = "Enter a valid number (for example: 100, 4.7, or 1e6).";
+          }
+          return;
+        }
+
+        // Convert to exact base unit: bits
+        const totalBitsNum = parsed.num * fromUnit.bits;
+        const totalBitsDen = parsed.den;
+
+        const baseBitsFormatted = formatRational(totalBitsNum, totalBitsDen);
+        const baseBytesFormatted = formatRational(totalBitsNum, totalBitsDen * BYTE);
+
+        statusMessage.className = "font-mono text-zinc-400 tabular-nums";
+        statusMessage.textContent = `Base: ${baseBitsFormatted.display} bits = ${baseBytesFormatted.display} Bytes`;
+
+        // Divide exact bits by each target unit's bit value
+        UNITS.forEach((targetUnit) => {
+          const ref = rowRefs.get(targetUnit.id);
+          const result = formatRational(totalBitsNum, totalBitsDen * targetUnit.bits);
+          ref.valEl.textContent = result.display;
+          ref.valEl.title = `${result.copyValue} ${targetUnit.id}`;
+          ref.copyBtn.dataset.copy = result.copyValue;
+          ref.copyBtn.disabled = false;
+        });
+      }
+
+      // Event Listeners
+      valueInput.addEventListener("input", update);
+      unitSelect.addEventListener("change", update);
+      clearBtn.addEventListener("click", () => {
+        valueInput.value = "";
+        update();
+        valueInput.focus();
+      });
+
+      // Press "/" anywhere outside inputs to focus value box
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+        const tag = document.activeElement?.tagName;
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+        event.preventDefault();
+        valueInput.focus();
+        valueInput.select();
+      });
+
+      // Initial render (100 MB)
+      update();
+    })();
+  </script>
 </body>
 </html>
