@@ -6,11 +6,11 @@
 
 > This content has been generated with the assistance of AI. We kindly ask that anyone who feels uncomfortable with AI or its users to please refrain from engaging. Thank you for your understanding.
 
-A clean, dark-mode Digital Data Unit Converter built as a single-file HTML app with Tailwind CSS and served by Nginx in Docker.
+A dark-mode Digital Data Unit Converter built with plain HTML, CSS, and vanilla JavaScript — zero external dependencies, zero build step — served by Nginx in Docker.
 
 ## Features
 
-- **Live conversion** across all 22 units simultaneously (no Convert button needed).
+- **Live conversion** across all 22 units simultaneously.
 - **Exact base-unit maths** using `BigInt` rational conversion to bits first (`1 B = 8 b`).
 - **Four unit systems plus base units:**
   - Base: `b`, `B`
@@ -18,18 +18,21 @@ A clean, dark-mode Digital Data Unit Converter built as a single-file HTML app w
   - Binary Bytes (IEC, `1,024ⁿ`): `KiB`, `MiB`, `GiB`, `TiB`, `PiB`
   - Decimal Bits (SI, `1,000ⁿ`): `Kb`, `Mb`, `Gb`, `Tb`, `Pb`
   - Binary Bits (IEC, `1,024ⁿ`): `Kib`, `Mib`, `Gib`, `Tib`, `Pib`
-- **Quick Presets** for real-world scenarios (`100 Mbps Internet`, `1 TB Hard Drive`, `16 GiB RAM`, `4.7 GB DVD`, `1 Gbps Fibre`, `512 GiB SSD`).
-- **One-click Copy** buttons with `"Copied!"` tooltip feedback (copies raw numeric values without commas, with HTTP/LAN clipboard fallback).
-- **Collapsible "How it works" legend** explaining `B` vs `b` and `1,000` vs `1,024`.
-- **Zero build step** — open `public/index.html` directly in any browser or deploy with Docker.
+- **Quick presets** (`100 Mb`, `1 TB`, `16 GiB`, `4.7 GB`, `1 Gb`, `512 GiB`) with contextual tooltips.
+- **One-click Copy** buttons with `"Copied"` feedback (copies raw numeric values without commas, with HTTP/LAN/`file://` clipboard fallback).
+- **Keyboard shortcut** (`/`) to focus the value input, plus click-to-switch on any unit label.
+- **Collapsible Reference** section covering `B` vs `b`, SI vs IEC, and `BigInt` precision.
+- **Strict CSP** (`script-src 'self'; style-src 'self'; img-src 'self';`) with no third-party CDNs or inline scripts.
 
 ## Structure
 
-- `public/index.html` — single-file app (HTML, Tailwind CSS via CDN, minimal custom CSS, embedded vanilla JS).
+- `public/index.html` — semantic HTML shell.
+- `public/styles.css` — design tokens, neutral dark theme, responsive grid layout, and tooltip styles.
+- `public/app.js` — `BigInt` rational conversion, formatting, clipboard helper, presets, and accessible popover logic.
 - `public/favicon.svg` — site icon.
 - `Dockerfile` — builds the Nginx Alpine image with health checks and safe file permissions.
 - `docker-compose.yml` — runs the container with read-only root filesystem hardening and log rotation.
-- `nginx.conf` — configures gzip compression, HTTP security headers (CSP allowing Tailwind CDN), caching, `/health` checks, and SPA fallback routing.
+- `nginx.conf` — configures gzip compression, strict CSP and security headers, caching, `/health` checks, and SPA fallback routing.
 - `.env.example` — provides optional environment variables such as `HOST_PORT`.
 
 ## Run locally
