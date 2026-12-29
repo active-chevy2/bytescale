@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Digital data unit converter for bits, Bytes, SI decimal (1,000), and IEC binary (1,024) units." />
-  <meta name="theme-color" content="#0b0b0c" />
+  <meta id="themeColorMeta" name="theme-color" content="#fafafa" />
   <title>ByteScale</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script src="./theme-init.js"></script>
   <link rel="stylesheet" href="./styles.css" />
   <script src="./app.js" defer></script>
 </head>
@@ -24,9 +25,67 @@
       </a>
 
       <nav class="site-nav" aria-label="Primary">
-        <a href="#group-decimalBytes" class="nav-link">Bytes</a>
-        <a href="#group-decimalBits" class="nav-link">Bits</a>
+        <a href="#group-decimalBytes" class="nav-link nav-link-jump">Bytes</a>
+        <a href="#group-decimalBits" class="nav-link nav-link-jump">Bits</a>
         <a href="#guide" class="nav-link" data-open-guide="true">Guide</a>
+
+        <div id="themeWrap" class="theme-wrap">
+          <button
+            id="themeBtn"
+            type="button"
+            class="theme-trigger"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="themeMenu"
+            aria-label="Theme: Auto"
+            title="Theme: Auto"
+          >
+            <svg class="icon-theme-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none" />
+            </svg>
+            <svg class="icon-theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+            </svg>
+            <svg class="icon-theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+            </svg>
+          </button>
+
+          <div id="themeMenu" class="theme-menu" role="menu" aria-label="Theme" hidden>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="true" data-theme-choice="auto">
+              <svg class="theme-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none" />
+              </svg>
+              <span class="theme-option-label">Auto</span>
+              <span id="themeAutoHint" class="theme-option-hint">Light</span>
+              <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="light">
+              <svg class="theme-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+              </svg>
+              <span class="theme-option-label">Light</span>
+              <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="dark">
+              <svg class="theme-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+              </svg>
+              <span class="theme-option-label">Dark</span>
+              <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
 
         <div id="helpWrap" class="help-wrap">
           <button
@@ -52,6 +111,10 @@
               <div class="help-row">
                 <dt>Copy icon</dt>
                 <dd>Copies raw number without commas</dd>
+              </div>
+              <div class="help-row">
+                <dt>Theme icon</dt>
+                <dd>Switch Auto, Light, or Dark</dd>
               </div>
             </dl>
           </div>
