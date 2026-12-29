@@ -1,1246 +1,216 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="ByteScale — an instant, exact digital data unit converter for bits, Bytes, SI decimal (1,000), and IEC binary (1,024) units." />
-  <meta name="theme-color" content="#09090b" />
-  <title>ByteScale — Digital Data Unit Converter</title>
+  <meta name="description" content="Digital data unit converter for bits, Bytes, SI decimal (1,000), and IEC binary (1,024) units." />
+  <meta id="themeColorMeta" name="theme-color" content="#fafafa" />
+  <title>ByteScale</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            surface: "#111114",
-            surfaceHover: "#16161a",
-            borderSubtle: "rgba(255, 255, 255, 0.08)",
-            borderStrong: "rgba(255, 255, 255, 0.16)",
-            accent: "#6366f1"
-          },
-          fontFamily: {
-            sans: [
-              "ui-sans-serif",
-              "system-ui",
-              "-apple-system",
-              "BlinkMacSystemFont",
-              "\"Segoe UI\"",
-              "Roboto",
-              "sans-serif"
-            ],
-            mono: [
-              "ui-monospace",
-              "SFMono-Regular",
-              "Menlo",
-              "Monaco",
-              "Consolas",
-              "\"Liberation Mono\"",
-              "monospace"
-            ]
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    /* Root sizing & safe vertical-first overflow prevention */
-    html {
-      font-size: 100%;
-      color-scheme: dark;
-      background-color: #09090b;
-      overflow-x: clip;
-      scroll-padding-top: 5.5rem;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      html {
-        scroll-behavior: smooth;
-      }
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      min-height: 100dvh;
-      overflow-x: clip;
-      background-color: #09090b;
-      background-image:
-        radial-gradient(ellipse 90% 45% at 50% -15%, rgba(99, 102, 241, 0.14), transparent 70%),
-        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.05), transparent 45%);
-      background-repeat: no-repeat;
-      font-size: 1rem;
-      line-height: 1.5;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    /* Fluid images and media */
-    img,
-    picture,
-    video,
-    canvas,
-    svg,
-    iframe {
-      max-width: 100%;
-    }
-
-    img,
-    picture,
-    video,
-    canvas {
-      height: auto;
-    }
-
-    /* Responsive typography using relative units */
-    .brand-title {
-      font-size: clamp(1.125rem, 1.5vw + 0.75rem, 1.375rem);
-      line-height: 1.2;
-    }
-
-    .brand-subtitle {
-      font-size: clamp(0.75rem, 0.6vw + 0.55rem, 0.875rem);
-      line-height: 1.35;
-    }
-
-    .value-input {
-      font-size: clamp(1.375rem, 3.5vw + 0.5rem, 2rem);
-      line-height: 1.2;
-    }
-
-    .unit-select {
-      font-size: 1rem;
-      line-height: 1.4;
-    }
-
-    .result-value {
-      font-size: clamp(0.9375rem, 0.5vw + 0.8rem, 1.0625rem);
-      line-height: 1.35;
-      overflow-wrap: anywhere;
-    }
-
-    .formula-box {
-      font-size: 0.8125rem;
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-    }
-
-    /* Faster tap response on mobile browsers */
-    a,
-    button,
-    input,
-    select,
-    summary {
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* Safe bottom spacing so content clears the fixed mobile bottom nav */
-    .page-shell {
-      padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
-    }
-
-    @media (min-width: 768px) {
-      .page-shell {
-        padding-bottom: 3rem;
-      }
-    }
-
-    .bottom-nav-safe {
-      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
-    }
-
-    /* Copy tooltip anchored inward so it never overflows narrow viewports */
-    .copy-tooltip {
-      right: 0;
-      bottom: calc(100% + 0.375rem);
-      opacity: 0;
-      transform: translateY(0.25rem) scale(0.95);
-      pointer-events: none;
-      transition: opacity 140ms ease, transform 140ms ease;
-    }
-
-    .copy-btn.copied .copy-tooltip {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .copy-btn .icon-check {
-      display: none;
-    }
-
-    .copy-btn.copied .icon-copy {
-      display: none;
-    }
-
-    .copy-btn.copied .icon-check {
-      display: block;
-    }
-
-    /* Hamburger icon state */
-    .menu-btn[aria-expanded="true"] .icon-menu {
-      display: none;
-    }
-
-    .menu-btn[aria-expanded="false"] .icon-close {
-      display: none;
-    }
-
-    /* Details chevron rotation */
-    details[open] .chevron {
-      transform: rotate(180deg);
-    }
-
-    .chevron {
-      transition: transform 180ms ease;
-    }
-
-    /* Clean dark native select styling */
-    select option,
-    select optgroup {
-      background-color: #111114;
-      color: #f4f4f5;
-    }
-  </style>
+  <script src="./theme-init.js"></script>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./app.js" defer></script>
+  <script src="./sw-register.js" defer></script>
 </head>
-<body class="text-zinc-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-100">
+<body>
+  <a href="#valueInput" class="skip-link">Skip to converter</a>
 
-  <!-- Sticky Header with Desktop Nav & Mobile Hamburger Menu -->
-  <header id="siteHeader" class="sticky top-0 z-40 border-b border-white/[0.08] bg-zinc-950/90 backdrop-blur-md">
-    <div class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-3 py-2 sm:px-6 sm:py-2.5">
-      <!-- Brand -->
-      <a
-        href="#converter"
-        class="flex min-h-[3rem] min-w-[3rem] shrink-0 items-center gap-2.5 rounded-xl px-1.5 py-1 transition hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-      >
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 shadow-lg shadow-black/40">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="16" rx="4" stroke="#818cf8" stroke-width="1.75" />
-            <path d="M7.5 15V9m4.5 6v-3m4.5 3V9" stroke="#e4e4e7" stroke-width="1.75" stroke-linecap="round" />
-            <circle cx="12" cy="9" r="1" fill="#34d399" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="brand-title font-semibold tracking-tight text-zinc-50">ByteScale</h1>
-          <p class="brand-subtitle hidden text-zinc-400 min-[380px]:block">Digital data converter</p>
-        </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#converter" class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 18V6m6 12v-5.5m6 5.5V6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="12" cy="6.5" r="1.5" class="brand-dot" />
+        </svg>
+        <span class="brand-name">ByteScale</span>
       </a>
 
-      <!-- Desktop Navigation -->
-      <nav aria-label="Primary navigation" class="hidden items-center gap-2 md:flex">
-        <a
-          href="#converter"
-          class="inline-flex min-h-[3rem] min-w-[3rem] items-center justify-center rounded-xl px-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-        >Converter</a>
-        <a
-          href="#presets"
-          class="inline-flex min-h-[3rem] min-w-[3rem] items-center justify-center rounded-xl px-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-        >Presets</a>
-        <a
-          href="#group-decimalBytes"
-          class="inline-flex min-h-[3rem] min-w-[3rem] items-center justify-center rounded-xl px-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-        >Bytes</a>
-        <a
-          href="#group-decimalBits"
-          class="inline-flex min-h-[3rem] min-w-[3rem] items-center justify-center rounded-xl px-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-        >Bits</a>
-        <a
-          href="#howItWorks"
-          data-open-guide="true"
-          class="inline-flex min-h-[3rem] min-w-[3rem] items-center justify-center rounded-xl px-3.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-        >Guide</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#group-decimalBytes" class="nav-link nav-link-jump">Bytes</a>
+        <a href="#group-decimalBits" class="nav-link nav-link-jump">Bits</a>
+        <a href="#guide" class="nav-link" data-open-guide="true">Guide</a>
 
-        <div class="ml-2 hidden items-center gap-2 rounded-full border border-white/[0.08] bg-zinc-900/70 px-3 py-1.5 text-xs text-zinc-400 xl:flex">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-          <span>Press</span>
-          <kbd class="rounded border border-white/10 bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-200">/</kbd>
-          <span>to focus</span>
-        </div>
-      </nav>
+        <div id="themeWrap" class="theme-wrap">
+          <button
+            id="themeBtn"
+            type="button"
+            class="theme-trigger"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="themeMenu"
+            aria-label="Theme: Auto"
+            title="Theme: Auto"
+          >
+            <svg class="icon-theme-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none" />
+            </svg>
+            <svg class="icon-theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+            </svg>
+            <svg class="icon-theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+            </svg>
+          </button>
 
-      <!-- Mobile Hamburger Menu Toggle (48x48px) -->
-      <button
-        id="menuToggle"
-        type="button"
-        aria-expanded="false"
-        aria-controls="mobileMenu"
-        aria-label="Open navigation menu"
-        class="menu-btn flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-zinc-900/80 text-zinc-200 transition hover:bg-zinc-800 hover:text-zinc-50 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 md:hidden"
-      >
-        <svg class="icon-menu h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-        <svg class="icon-close h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-
-    <!-- Collapsible Mobile Menu Drawer -->
-    <div
-      id="mobileMenu"
-      class="hidden max-h-[calc(100dvh-4.75rem)] overflow-y-auto border-t border-white/[0.08] bg-zinc-950/98 md:hidden"
-    >
-      <div class="mx-auto w-full max-w-5xl space-y-5 px-4 py-4">
-        <nav aria-label="Mobile menu navigation" class="flex flex-col gap-2">
-          <span class="px-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">Jump to</span>
-          <a
-            href="#converter"
-            class="mobile-menu-link flex min-h-[3rem] w-full items-center justify-between rounded-xl border border-white/[0.06] bg-zinc-900/60 px-4 text-sm font-medium text-zinc-100 transition hover:bg-zinc-800/80 active:bg-indigo-500/15"
-          >
-            <span>Converter</span>
-            <span class="text-zinc-500" aria-hidden="true">&rarr;</span>
-          </a>
-          <a
-            href="#presets"
-            class="mobile-menu-link flex min-h-[3rem] w-full items-center justify-between rounded-xl border border-white/[0.06] bg-zinc-900/60 px-4 text-sm font-medium text-zinc-100 transition hover:bg-zinc-800/80 active:bg-indigo-500/15"
-          >
-            <span>Quick Presets</span>
-            <span class="text-zinc-500" aria-hidden="true">&rarr;</span>
-          </a>
-          <a
-            href="#baseUnits"
-            class="mobile-menu-link flex min-h-[3rem] w-full items-center justify-between rounded-xl border border-white/[0.06] bg-zinc-900/60 px-4 text-sm font-medium text-zinc-100 transition hover:bg-zinc-800/80 active:bg-indigo-500/15"
-          >
-            <span>Base Units (b &amp; B)</span>
-            <span class="text-zinc-500" aria-hidden="true">&rarr;</span>
-          </a>
-          <a
-            href="#group-decimalBytes"
-            class="mobile-menu-link flex min-h-[3rem] w-full items-center justify-between rounded-xl border border-white/[0.06] bg-zinc-900/60 px-4 text-sm font-medium text-zinc-100 transition hover:bg-zinc-800/80 active:bg-indigo-500/15"
-          >
-            <span>Decimal &amp; Binary Bytes</span>
-            <span class="text-zinc-500" aria-hidden="true">&rarr;</span>
-          </a>
-          <a
-            href="#group-decimalBits"
-            class="mobile-menu-link flex min-h-[3rem] w-full items-center justify-between rounded-xl border border-white/[0.06] bg-zinc-900/60 px-4 text-sm font-medium text-zinc-100 transition hover:bg-zinc-800/80 active:bg-indigo-500/15"
-          >
-            <span>Decimal &amp; Binary Bits</span>
-            <span class="text-zinc-500" aria-hidden="true">&rarr;</span>
-          </a>
-          <a
-            href="#howItWorks"
-            data-open-guide="true"
-            class="mobile-menu-link flex min-h-[3rem] w-full items-center justify-between rounded-xl border border-white/[0.06] bg-zinc-900/60 px-4 text-sm font-medium text-zinc-100 transition hover:bg-zinc-800/80 active:bg-indigo-500/15"
-          >
-            <span>How It Works (B vs b)</span>
-            <span class="text-zinc-500" aria-hidden="true">&rarr;</span>
-          </a>
-        </nav>
-
-        <div class="space-y-2">
-          <span class="block px-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">Quick Actions</span>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button
-              id="menuFocusBtn"
-              type="button"
-              class="min-h-[3rem] rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3 text-sm font-medium text-indigo-200 transition hover:bg-indigo-500/25 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-            >Focus input</button>
-            <button
-              id="menuClearBtn"
-              type="button"
-              class="min-h-[3rem] rounded-xl border border-white/[0.1] bg-zinc-900 px-3 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-            >Clear value</button>
+          <div id="themeMenu" class="theme-menu" role="menu" aria-label="Theme" hidden>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="true" data-theme-choice="auto">
+              <svg class="theme-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none" />
+              </svg>
+              <span class="theme-option-label">Auto</span>
+              <span id="themeAutoHint" class="theme-option-hint">Light</span>
+              <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="light">
+              <svg class="theme-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+              </svg>
+              <span class="theme-option-label">Light</span>
+              <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="dark">
+              <svg class="theme-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+              </svg>
+              <span class="theme-option-label">Dark</span>
+              <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
           </div>
         </div>
 
-        <div class="space-y-2">
-          <span class="block px-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">Quick Presets</span>
-          <div id="mobileMenuPresets" class="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2"></div>
+        <div id="helpWrap" class="help-wrap">
+          <button
+            id="helpBtn"
+            type="button"
+            class="help-trigger"
+            aria-expanded="false"
+            aria-controls="helpPopover"
+            aria-label="Shortcuts and tips"
+            title="Shortcuts and tips"
+          >?</button>
+
+          <div id="helpPopover" class="help-popover" role="region" aria-label="Shortcuts and tips" hidden>
+            <dl class="help-list">
+              <div class="help-row">
+                <dt><kbd>/</kbd></dt>
+                <dd>Focus value input</dd>
+              </div>
+              <div class="help-row">
+                <dt>Unit label</dt>
+                <dd>Click to set as input unit</dd>
+              </div>
+              <div class="help-row">
+                <dt>Copy icon</dt>
+                <dd>Copies raw number without commas</dd>
+              </div>
+              <div class="help-row">
+                <dt>Theme icon</dt>
+                <dd>Switch Auto, Light, or Dark</dd>
+              </div>
+            </dl>
+          </div>
         </div>
-      </div>
+      </nav>
     </div>
   </header>
 
-  <div class="page-shell mx-auto flex w-full max-w-5xl flex-col px-3 pt-4 sm:px-6 sm:pt-8">
-    <main class="flex flex-1 flex-col gap-5 sm:gap-6">
-      <!-- Input Hero Card (kept first for instant above-the-fold mobile usability) -->
-      <section
-        id="converter"
-        aria-label="Unit converter input"
-        class="scroll-mt-24 rounded-2xl border border-borderSubtle bg-surface/90 p-4 shadow-2xl shadow-black/40 backdrop-blur-sm sm:p-6"
-      >
-        <p class="mb-3 text-sm text-zinc-400">
-          Exact digital data unit converter — bits, Bytes, decimal (1,000) &amp; binary (1,024).
-        </p>
+  <main class="container page">
+    <section id="converter" class="converter" aria-label="Unit converter">
+      <h1 class="sr-only">ByteScale digital data unit converter</h1>
 
-        <div class="flex flex-col gap-4 md:flex-row md:items-end">
-          <div class="min-w-0 flex-1">
-            <label for="valueInput" class="mb-2 block text-sm font-medium text-zinc-300">
-              Value to convert
-            </label>
-            <div class="relative flex items-center">
-              <input
-                id="valueInput"
-                type="text"
-                inputmode="decimal"
-                enterkeyhint="done"
-                autocomplete="off"
-                spellcheck="false"
-                value="100"
-                placeholder="Enter a number (e.g. 100 or 4.7)"
-                class="value-input min-h-[3.5rem] w-full rounded-xl border border-borderSubtle bg-zinc-950/80 py-3 pl-4 pr-14 font-mono font-medium tracking-tight text-zinc-50 placeholder-zinc-500 tabular-nums transition focus:border-indigo-500/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/35"
-              />
-              <button
-                id="clearBtn"
-                type="button"
-                aria-label="Clear value"
-                title="Clear value"
-                class="absolute right-1 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-xl text-zinc-400 transition hover:bg-white/[0.08] hover:text-zinc-100 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
-              >
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="w-full min-w-0 md:w-72">
-            <label for="unitSelect" class="mb-2 block text-sm font-medium text-zinc-300">
-              Input unit
-            </label>
-            <div class="relative">
-              <select
-                id="unitSelect"
-                class="unit-select min-h-[3.5rem] w-full appearance-none rounded-xl border border-borderSubtle bg-zinc-950/80 py-3 pl-4 pr-11 font-medium text-zinc-100 transition focus:border-indigo-500/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/35"
-              ></select>
-              <svg class="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m6 9 6 6 6-6" />
+      <div class="converter-controls">
+        <div class="field field-value">
+          <label for="valueInput" class="field-label">Value</label>
+          <div class="input-wrap">
+            <input
+              id="valueInput"
+              type="text"
+              inputmode="decimal"
+              enterkeyhint="done"
+              autocomplete="off"
+              spellcheck="false"
+              value="100"
+              placeholder="0"
+              class="value-input"
+            />
+            <button
+              id="clearBtn"
+              type="button"
+              class="clear-btn"
+              aria-label="Clear value"
+              title="Clear value"
+            >
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
               </svg>
-            </div>
+            </button>
           </div>
         </div>
 
-        <!-- Status / Exact Base Readout -->
-        <div class="mt-4 flex flex-col gap-1.5 border-t border-white/[0.06] pt-3.5 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <p id="statusMessage" class="min-w-0 font-mono text-zinc-300 tabular-nums [overflow-wrap:anywhere]"></p>
-          <span class="text-xs text-zinc-400 sm:text-sm">Tap any unit label to switch input unit</span>
-        </div>
-      </section>
-
-      <!-- Quick Presets -->
-      <section id="presets" aria-label="Quick presets" class="scroll-mt-24">
-        <div class="mb-2.5 flex items-center gap-2 px-1">
-          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Quick Presets</span>
-        </div>
-        <div id="presetsBar" class="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap"></div>
-      </section>
-
-      <!-- Base Units Strip -->
-      <section id="baseUnits" aria-label="Base units" class="scroll-mt-24 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div id="baseUnitsContainer" class="contents"></div>
-      </section>
-
-      <!-- Responsive Results Grid (1 col vertical mobile/tablet, 2x2 desktop) -->
-      <section aria-label="Converted units" id="cardsGrid" class="grid grid-cols-1 gap-4 lg:grid-cols-2"></section>
-
-      <!-- Collapsible "How it works" Legend -->
-      <details
-        id="howItWorks"
-        class="group scroll-mt-24 rounded-2xl border border-borderSubtle bg-surface/60 transition hover:border-borderStrong"
-      >
-        <summary class="flex min-h-[3.5rem] cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-sm font-medium text-zinc-200 select-none sm:px-5 sm:text-base [&::-webkit-details-marker]:hidden">
-          <div class="flex min-w-0 items-center gap-2.5">
-            <svg class="h-5 w-5 shrink-0 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 16v-4M12 8h.01" />
+        <div class="field field-unit">
+          <label for="unitSelect" class="field-label">Unit</label>
+          <div class="select-wrap">
+            <select id="unitSelect" class="unit-select"></select>
+            <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
             </svg>
-            <span class="[overflow-wrap:anywhere]">How it works: B vs b &amp; 1,000 vs 1,024</span>
-          </div>
-          <svg class="chevron h-5 w-5 shrink-0 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </summary>
-        <div class="grid grid-cols-1 gap-5 border-t border-white/[0.06] px-4 py-4 text-sm leading-relaxed text-zinc-300 sm:px-5 md:grid-cols-3">
-          <div class="min-w-0">
-            <h3 class="mb-1.5 font-semibold text-zinc-100">Byte (<span class="font-mono">B</span>) vs bit (<span class="font-mono">b</span>)</h3>
-            <p class="text-zinc-400">
-              Capital <span class="font-mono text-zinc-200">B</span> means <strong class="font-medium text-zinc-200">Byte</strong>.
-              Lowercase <span class="font-mono text-zinc-200">b</span> means <strong class="font-medium text-zinc-200">bit</strong>.
-              There are <strong class="font-medium text-zinc-200">8 bits in 1 Byte</strong> (<span class="font-mono">1 B = 8 b</span>).
-              File sizes usually use Bytes, while internet speeds use bits — so a <span class="font-mono text-zinc-200">100 Mb</span> (Mbps) connection moves up to <span class="font-mono text-zinc-200">12.5 MB</span> per second.
-            </p>
-          </div>
-          <div class="min-w-0">
-            <h3 class="mb-1.5 font-semibold text-zinc-100">Decimal (<span class="font-mono">1,000</span>) vs Binary (<span class="font-mono">1,024</span>)</h3>
-            <p class="text-zinc-400">
-              Units without an <span class="font-mono text-zinc-200">i</span> (<span class="font-mono">KB, MB, GB, TB, PB</span>) multiply by <strong class="font-medium text-zinc-200">1,000</strong> (SI decimal).
-              Units with an <span class="font-mono text-zinc-200">i</span> (<span class="font-mono">KiB, MiB, GiB, TiB, PiB</span>) multiply by <strong class="font-medium text-zinc-200">1,024</strong> (IEC binary).
-              That is why a <span class="font-mono text-zinc-200">1 TB</span> drive shows up as about <span class="font-mono text-zinc-200">931.32 GiB</span> in operating systems that count in binary.
-            </p>
-          </div>
-          <div class="min-w-0">
-            <h3 class="mb-1.5 font-semibold text-zinc-100">Exact conversion maths</h3>
-            <p class="text-zinc-400">
-              Every value is converted to exact <strong class="font-medium text-zinc-200">bits</strong> first using arbitrary-precision integers (<span class="font-mono">BigInt</span>), then divided by the target unit's exact bit value:
-              <span class="formula-box mt-2 block max-w-full rounded-lg border border-white/[0.06] bg-zinc-950/70 px-3 py-2 font-mono text-zinc-200">
-                1 MB = 8 × 1,000² = 8,000,000 b<br />
-                1 MiB = 8 × 1,024² = 8,388,608 b
-              </span>
-            </p>
           </div>
         </div>
-      </details>
-    </main>
+      </div>
 
-    <!-- Accessible live feedback for screen readers -->
+      <div id="presetsBar" class="presets" role="group" aria-label="Presets"></div>
+
+      <p id="statusMessage" class="status-message" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section id="group-base" class="unit-group" aria-labelledby="heading-base">
+      <div class="group-header">
+        <h2 id="heading-base" class="group-title">Base</h2>
+        <span class="group-meta">1 B = 8 b</span>
+      </div>
+      <div id="baseUnitsContainer" class="unit-list unit-list-split"></div>
+    </section>
+
+    <div id="cardsGrid" class="results-grid" aria-label="Converted units"></div>
+
+    <details id="guide" class="reference">
+      <summary class="reference-summary">
+        <span>Reference: B vs b, SI vs IEC</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+      <dl class="ref-list">
+        <div class="ref-row">
+          <dt>Byte (<code>B</code>) vs bit (<code>b</code>)</dt>
+          <dd><code>1 B = 8 b</code>. File sizes use Bytes; link speeds use bits (<code>100 Mb = 12.5 MB</code>).</dd>
+        </div>
+        <div class="ref-row">
+          <dt>SI (<code>1,000</code>) vs IEC (<code>1,024</code>)</dt>
+          <dd>SI prefixes (<code>KB–PB</code>, <code>Kb–Pb</code>) scale by <code>1,000ⁿ</code>. IEC prefixes (<code>KiB–PiB</code>, <code>Kib–Pib</code>) scale by <code>1,024ⁿ</code> (<code>1 TB ≈ 931.32 GiB</code>).</dd>
+        </div>
+        <div class="ref-row">
+          <dt>Precision</dt>
+          <dd>Values convert to exact <code>BigInt</code> bits before dividing by the target factor (<code>1 MB = 8,000,000 b</code>; <code>1 MiB = 8,388,608 b</code>).</dd>
+        </div>
+      </dl>
+    </details>
+
     <div id="liveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- Footer -->
-    <footer class="mt-8 flex flex-col gap-1.5 border-t border-white/[0.06] pt-5 text-sm text-zinc-400 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-      <p>&copy; <span id="year">2026</span> ByteScale</p>
-      <p>Exact BigInt base-bit conversion · Copy buttons copy raw values without commas</p>
+    <footer class="site-footer">
+      <span>&copy; <span id="year">2026</span> ByteScale</span>
     </footer>
-  </div>
-
-  <!-- Mobile Bottom Navigation Bar (48x48px+ targets, safe-area aware) -->
-  <nav
-    id="bottomNav"
-    aria-label="Quick bottom navigation"
-    class="bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-zinc-950/95 px-2 pt-2 backdrop-blur-md md:hidden"
-  >
-    <div class="mx-auto flex w-full max-w-lg items-stretch justify-between gap-2">
-      <a
-        href="#converter"
-        data-section="converter"
-        class="bottom-nav-link flex min-h-[3.5rem] min-w-[3rem] flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-indigo-500/15 px-1.5 py-1.5 text-xs font-medium text-indigo-300 transition active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-        aria-current="true"
-      >
-        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="4" y="2" width="16" height="20" rx="2" />
-          <line x1="8" y1="6" x2="16" y2="6" />
-          <path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" />
-        </svg>
-        <span>Convert</span>
-      </a>
-      <a
-        href="#group-decimalBytes"
-        data-section="group-decimalBytes"
-        class="bottom-nav-link flex min-h-[3.5rem] min-w-[3rem] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-zinc-100 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-      >
-        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <ellipse cx="12" cy="5" rx="9" ry="3" />
-          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-          <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
-        </svg>
-        <span>Bytes</span>
-      </a>
-      <a
-        href="#group-decimalBits"
-        data-section="group-decimalBits"
-        class="bottom-nav-link flex min-h-[3.5rem] min-w-[3rem] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-zinc-100 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-      >
-        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-        </svg>
-        <span>Bits</span>
-      </a>
-      <a
-        href="#howItWorks"
-        data-section="howItWorks"
-        data-open-guide="true"
-        class="bottom-nav-link flex min-h-[3.5rem] min-w-[3rem] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-zinc-100 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
-      >
-        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 16v-4M12 8h.01" />
-        </svg>
-        <span>Guide</span>
-      </a>
-    </div>
-  </nav>
-
-  <script>
-    (() => {
-      "use strict";
-
-      const KILO = 1000n;
-      const KIBI = 1024n;
-      const BYTE = 8n;
-
-      const UNITS = [
-        // Base Units
-        { id: "b",   name: "Bit",      group: "base",         bits: 1n },
-        { id: "B",   name: "Byte",     group: "base",         bits: BYTE },
-
-        // Decimal Bytes (Powers of 1,000)
-        { id: "KB",  name: "Kilobyte", group: "decimalBytes", bits: BYTE * KILO ** 1n },
-        { id: "MB",  name: "Megabyte", group: "decimalBytes", bits: BYTE * KILO ** 2n },
-        { id: "GB",  name: "Gigabyte", group: "decimalBytes", bits: BYTE * KILO ** 3n },
-        { id: "TB",  name: "Terabyte", group: "decimalBytes", bits: BYTE * KILO ** 4n },
-        { id: "PB",  name: "Petabyte", group: "decimalBytes", bits: BYTE * KILO ** 5n },
-
-        // Binary Bytes (Powers of 1,024)
-        { id: "KiB", name: "Kibibyte", group: "binaryBytes",  bits: BYTE * KIBI ** 1n },
-        { id: "MiB", name: "Mebibyte", group: "binaryBytes",  bits: BYTE * KIBI ** 2n },
-        { id: "GiB", name: "Gibibyte", group: "binaryBytes",  bits: BYTE * KIBI ** 3n },
-        { id: "TiB", name: "Tebibyte", group: "binaryBytes",  bits: BYTE * KIBI ** 4n },
-        { id: "PiB", name: "Pebibyte", group: "binaryBytes",  bits: BYTE * KIBI ** 5n },
-
-        // Decimal Bits (Powers of 1,000)
-        { id: "Kb",  name: "Kilobit",  group: "decimalBits",  bits: KILO ** 1n },
-        { id: "Mb",  name: "Megabit",  group: "decimalBits",  bits: KILO ** 2n },
-        { id: "Gb",  name: "Gigabit",  group: "decimalBits",  bits: KILO ** 3n },
-        { id: "Tb",  name: "Terabit",  group: "decimalBits",  bits: KILO ** 4n },
-        { id: "Pb",  name: "Petabit",  group: "decimalBits",  bits: KILO ** 5n },
-
-        // Binary Bits (Powers of 1,024)
-        { id: "Kib", name: "Kibibit",  group: "binaryBits",   bits: KIBI ** 1n },
-        { id: "Mib", name: "Mebibit",  group: "binaryBits",   bits: KIBI ** 2n },
-        { id: "Gib", name: "Gibibit",  group: "binaryBits",   bits: KIBI ** 3n },
-        { id: "Tib", name: "Tebibit",  group: "binaryBits",   bits: KIBI ** 4n },
-        { id: "Pib", name: "Pebibit",  group: "binaryBits",   bits: KIBI ** 5n }
-      ];
-
-      const UNIT_MAP = new Map(UNITS.map((u) => [u.id, u]));
-
-      const GROUPS = [
-        {
-          id: "decimalBytes",
-          title: "Decimal Bytes",
-          badge: "SI · 1,000ⁿ",
-          dotClass: "bg-emerald-400",
-          badgeClass: "text-emerald-300/90 bg-emerald-500/10 border-emerald-500/20"
-        },
-        {
-          id: "binaryBytes",
-          title: "Binary Bytes",
-          badge: "IEC · 1,024ⁿ",
-          dotClass: "bg-sky-400",
-          badgeClass: "text-sky-300/90 bg-sky-500/10 border-sky-500/20"
-        },
-        {
-          id: "decimalBits",
-          title: "Decimal Bits",
-          badge: "SI · 1,000ⁿ",
-          dotClass: "bg-amber-400",
-          badgeClass: "text-amber-300/90 bg-amber-500/10 border-amber-500/20"
-        },
-        {
-          id: "binaryBits",
-          title: "Binary Bits",
-          badge: "IEC · 1,024ⁿ",
-          dotClass: "bg-violet-400",
-          badgeClass: "text-violet-300/90 bg-violet-500/10 border-violet-500/20"
-        }
-      ];
-
-      const SELECT_GROUPS = [
-        { id: "base",         label: "Base Units" },
-        { id: "decimalBytes", label: "Decimal Bytes (Powers of 1,000)" },
-        { id: "binaryBytes",  label: "Binary Bytes (Powers of 1,024)" },
-        { id: "decimalBits",  label: "Decimal Bits (Powers of 1,000)" },
-        { id: "binaryBits",   label: "Binary Bits (Powers of 1,024)" }
-      ];
-
-      const PRESETS = [
-        { label: "100 Mbps Internet", value: "100", unit: "Mb" },
-        { label: "1 TB Hard Drive",   value: "1",   unit: "TB" },
-        { label: "16 GiB RAM",        value: "16",  unit: "GiB" },
-        { label: "4.7 GB DVD",        value: "4.7", unit: "GB" },
-        { label: "1 Gbps Fibre",      value: "1",   unit: "Gb" },
-        { label: "512 GiB SSD",       value: "512", unit: "GiB" }
-      ];
-
-      // Only auto-focus text input on pointer/mouse devices so mobile keyboards stay tucked away until tapped
-      function isFinePointer() {
-        return Boolean(window.matchMedia && window.matchMedia("(pointer: fine)").matches);
-      }
-
-      // Exact non-negative decimal/scientific parser returning BigInt rational num/den
-      function parseToRational(raw) {
-        const cleaned = raw.trim().replace(/,/g, "").replace(/\s+/g, "");
-        if (!cleaned) return { status: "empty" };
-        if (cleaned.startsWith("-")) return { status: "negative" };
-
-        const match = cleaned.match(/^\+?(\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?$/);
-        if (!match) return { status: "invalid" };
-
-        let mantissa = match[1];
-        const exp = match[2] ? parseInt(match[2], 10) : 0;
-
-        if (!Number.isFinite(exp) || Math.abs(exp) > 1000) {
-          return { status: "overflow" };
-        }
-
-        let fracDigits = 0;
-        if (mantissa.includes(".")) {
-          const parts = mantissa.split(".");
-          fracDigits = parts[1].length;
-          mantissa = parts[0] + parts[1];
-        }
-
-        mantissa = mantissa.replace(/^0+/, "") || "0";
-        if (mantissa.length > 64) {
-          return { status: "overflow" };
-        }
-        if (mantissa === "0") {
-          return { status: "ok", num: 0n, den: 1n };
-        }
-
-        const totalExp = exp - fracDigits;
-        if (Math.abs(totalExp) > 1000) {
-          return { status: "overflow" };
-        }
-
-        let num = BigInt(mantissa);
-        let den = 1n;
-
-        if (totalExp >= 0) {
-          num *= 10n ** BigInt(totalExp);
-        } else {
-          den = 10n ** BigInt(-totalExp);
-        }
-
-        return { status: "ok", num, den };
-      }
-
-      // Format positive BigInt rational num/den cleanly
-      function formatRational(num, den) {
-        if (num === 0n) {
-          return { display: "0", copyValue: "0" };
-        }
-
-        const q = num / den;
-        let mag = 0;
-
-        if (q >= 1n) {
-          mag = q.toString().length - 1;
-        } else {
-          let scaled = num;
-          let k = 0;
-          const diff = den.toString().length - num.toString().length;
-          if (diff > 1) {
-            k = diff - 1;
-            scaled = num * (10n ** BigInt(k));
-          }
-          while (scaled < den) {
-            scaled *= 10n;
-            k += 1;
-          }
-          mag = -k;
-        }
-
-        function divideRounded(n, d, dp) {
-          if (dp >= 0) {
-            const scaledNum = n * (10n ** BigInt(dp));
-            const rem = scaledNum % d;
-            let res = scaledNum / d;
-            if (rem * 2n >= d) res += 1n;
-            return res;
-          }
-          const scaledDen = d * (10n ** BigInt(-dp));
-          const rem = n % scaledDen;
-          let res = n / scaledDen;
-          if (rem * 2n >= scaledDen) res += 1n;
-          return res;
-        }
-
-        function trimZeros(str) {
-          return str.replace(/0+$/, "");
-        }
-
-        function addCommas(intStr) {
-          return intStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-        }
-
-        function formatScientific(n, d, magnitude, sigDigits) {
-          const dp = sigDigits - 1 - magnitude;
-          let scaled = divideRounded(n, d, dp);
-          let exp = magnitude;
-          const threshold = 10n ** BigInt(sigDigits);
-          if (scaled >= threshold) {
-            scaled /= 10n;
-            exp += 1;
-          }
-          const digits = scaled.toString();
-          const intPart = digits[0];
-          const fracPart = trimZeros(digits.slice(1));
-          const mantissa = fracPart ? `${intPart}.${fracPart}` : intPart;
-          return `${mantissa}e${exp >= 0 ? "+" : ""}${exp}`;
-        }
-
-        function formatFixed(n, d, maxDecimals) {
-          const scaled = divideRounded(n, d, maxDecimals);
-          const factor = 10n ** BigInt(maxDecimals);
-          const intPart = scaled / factor;
-          const fracRaw = (scaled % factor).toString().padStart(maxDecimals, "0");
-          const fracPart = trimZeros(fracRaw);
-          return {
-            plain: fracPart ? `${intPart.toString()}.${fracPart}` : intPart.toString(),
-            formatted: fracPart
-              ? `${addCommas(intPart.toString())}.${fracPart}`
-              : addCommas(intPart.toString())
-          };
-        }
-
-        // High-precision raw copy string (no commas)
-        let copyValue;
-        if (mag >= 15 || mag <= -7) {
-          copyValue = formatScientific(num, den, mag, 10);
-        } else {
-          const copyDecimals = mag >= 0 ? 8 : Math.min(12, Math.abs(mag) + 7);
-          copyValue = formatFixed(num, den, copyDecimals).plain;
-        }
-
-        // Scientific notation only for extreme values
-        if (mag >= 15) {
-          return { display: formatScientific(num, den, mag, 6), copyValue };
-        }
-        if (mag <= -7) {
-          return { display: formatScientific(num, den, mag, 5), copyValue };
-        }
-
-        let displayDecimals;
-        if (mag >= 6) displayDecimals = 2;
-        else if (mag >= 3) displayDecimals = 4;
-        else if (mag >= 0) displayDecimals = 6;
-        else displayDecimals = Math.min(10, Math.abs(mag) + 4);
-
-        const fixed = formatFixed(num, den, displayDecimals);
-        if (fixed.plain.split(".")[0].length - 1 >= 15) {
-          return { display: formatScientific(num, den, mag + 1, 6), copyValue };
-        }
-
-        return { display: fixed.formatted, copyValue };
-      }
-
-      // Clipboard helper with fallback for HTTP/LAN/file:// origins
-      async function copyText(text) {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-          return;
-        }
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.top = "-9999px";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        const ok = document.execCommand("copy");
-        document.body.removeChild(textarea);
-        if (!ok) {
-          throw new Error("Copy command failed");
-        }
-      }
-
-      function createCopyButton(unitId) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "copy-btn relative col-start-2 row-span-2 flex h-12 w-12 shrink-0 items-center justify-center self-center justify-self-end rounded-xl border border-white/[0.06] bg-zinc-900/50 text-zinc-400 transition hover:border-white/[0.14] hover:bg-white/[0.08] hover:text-zinc-100 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 disabled:cursor-not-allowed disabled:opacity-30";
-        btn.setAttribute("aria-label", `Copy ${unitId} value`);
-        btn.title = `Copy raw ${unitId} value`;
-        btn.innerHTML = `
-          <span class="copy-tooltip absolute whitespace-nowrap rounded-lg border border-emerald-500/30 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-emerald-300 shadow-lg shadow-black/50">Copied!</span>
-          <svg class="icon-copy h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <svg class="icon-check h-5 w-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        `;
-        return btn;
-      }
-
-      // DOM References
-      const siteHeader = document.getElementById("siteHeader");
-      const menuToggle = document.getElementById("menuToggle");
-      const mobileMenu = document.getElementById("mobileMenu");
-      const menuFocusBtn = document.getElementById("menuFocusBtn");
-      const menuClearBtn = document.getElementById("menuClearBtn");
-      const mobileMenuPresets = document.getElementById("mobileMenuPresets");
-      const converterSection = document.getElementById("converter");
-      const valueInput = document.getElementById("valueInput");
-      const unitSelect = document.getElementById("unitSelect");
-      const clearBtn = document.getElementById("clearBtn");
-      const presetsBar = document.getElementById("presetsBar");
-      const statusMessage = document.getElementById("statusMessage");
-      const baseUnitsContainer = document.getElementById("baseUnitsContainer");
-      const cardsGrid = document.getElementById("cardsGrid");
-      const howItWorksEl = document.getElementById("howItWorks");
-      const liveRegion = document.getElementById("liveRegion");
-      const yearEl = document.getElementById("year");
-      const bottomNavLinks = Array.from(document.querySelectorAll(".bottom-nav-link"));
-
-      if (yearEl) {
-        yearEl.textContent = String(new Date().getFullYear());
-      }
-
-      // Mobile Hamburger Menu Helpers
-      function setMenuOpen(isOpen) {
-        if (!menuToggle || !mobileMenu) return;
-        menuToggle.setAttribute("aria-expanded", String(isOpen));
-        menuToggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
-        mobileMenu.classList.toggle("hidden", !isOpen);
-      }
-
-      if (menuToggle && mobileMenu) {
-        menuToggle.addEventListener("click", () => {
-          const currentlyOpen = menuToggle.getAttribute("aria-expanded") === "true";
-          setMenuOpen(!currentlyOpen);
-        });
-
-        // Close mobile menu when clicking outside header
-        document.addEventListener("click", (event) => {
-          if (menuToggle.getAttribute("aria-expanded") !== "true") return;
-          if (!siteHeader.contains(event.target)) {
-            setMenuOpen(false);
-          }
-        });
-
-        // Close mobile menu on Escape
-        document.addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
-            setMenuOpen(false);
-            menuToggle.focus();
-          }
-        });
-
-        // Reset menu when crossing desktop breakpoint
-        window.addEventListener("resize", () => {
-          if (window.innerWidth >= 768 && menuToggle.getAttribute("aria-expanded") === "true") {
-            setMenuOpen(false);
-          }
-        });
-      }
-
-      // Mobile drawer links & guide auto-open behaviour
-      document.querySelectorAll("a[href^='#']").forEach((link) => {
-        link.addEventListener("click", () => {
-          if (link.dataset.openGuide === "true" && howItWorksEl) {
-            howItWorksEl.open = true;
-          }
-          if (link.classList.contains("mobile-menu-link")) {
-            setMenuOpen(false);
-          }
-          const sectionId = link.dataset.section;
-          if (sectionId) {
-            setActiveBottomNav(sectionId);
-          }
-        });
-      });
-
-      if (menuFocusBtn) {
-        menuFocusBtn.addEventListener("click", () => {
-          setMenuOpen(false);
-          converterSection?.scrollIntoView({ block: "start" });
-          valueInput.focus();
-          valueInput.select();
-        });
-      }
-
-      if (menuClearBtn) {
-        menuClearBtn.addEventListener("click", () => {
-          valueInput.value = "";
-          update();
-          setMenuOpen(false);
-          converterSection?.scrollIntoView({ block: "start" });
-          valueInput.focus();
-        });
-      }
-
-      // Active tab indicator for fixed bottom nav bar
-      function setActiveBottomNav(activeId) {
-        bottomNavLinks.forEach((link) => {
-          const isMatch = link.dataset.section === activeId;
-          link.classList.toggle("bg-indigo-500/15", isMatch);
-          link.classList.toggle("text-indigo-300", isMatch);
-          link.classList.toggle("text-zinc-400", !isMatch);
-          if (isMatch) {
-            link.setAttribute("aria-current", "true");
-          } else {
-            link.removeAttribute("aria-current");
-          }
-        });
-      }
-
-      const rowRefs = new Map();
-      const presetButtons = [];
-      const copyTimers = new WeakMap();
-
-      // Populate unit selector grouped cleanly
-      SELECT_GROUPS.forEach((group) => {
-        const optgroup = document.createElement("optgroup");
-        optgroup.label = group.label;
-        UNITS.filter((u) => u.group === group.id).forEach((unit) => {
-          const opt = document.createElement("option");
-          opt.value = unit.id;
-          opt.textContent = `${unit.id} — ${unit.name}`;
-          optgroup.appendChild(opt);
-        });
-        unitSelect.appendChild(optgroup);
-      });
-      unitSelect.value = "MB";
-
-      function createPresetButton(preset, inMenu) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = inMenu
-          ? "min-h-[3rem] w-full rounded-xl border border-white/[0.08] bg-zinc-900/70 px-3.5 py-2.5 text-left text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-zinc-800 hover:text-zinc-50 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
-          : "min-h-[3rem] min-w-[3rem] rounded-xl border border-white/[0.08] bg-zinc-900/70 px-4 py-2.5 text-center text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-zinc-800 hover:text-zinc-50 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 sm:rounded-full";
-        btn.textContent = preset.label;
-        btn.addEventListener("click", () => {
-          valueInput.value = preset.value;
-          unitSelect.value = preset.unit;
-          update();
-          if (inMenu) {
-            setMenuOpen(false);
-            converterSection?.scrollIntoView({ block: "start" });
-          }
-          if (isFinePointer()) {
-            valueInput.focus();
-          }
-        });
-        presetButtons.push({ btn, preset });
-        return btn;
-      }
-
-      // Build Quick Presets bar & mirror them inside the mobile hamburger drawer
-      PRESETS.forEach((preset) => {
-        presetsBar.appendChild(createPresetButton(preset, false));
-        if (mobileMenuPresets) {
-          mobileMenuPresets.appendChild(createPresetButton(preset, true));
-        }
-      });
-
-      function buildUnitRow(unit, isBase) {
-        const row = document.createElement("div");
-        const layoutClasses = isBase
-          ? "grid grid-cols-[minmax(0,1fr)_3rem] items-center gap-x-2 rounded-xl border border-borderSubtle bg-surface/80 px-3 py-2.5 transition hover:border-borderStrong lg:grid-cols-[auto_minmax(0,1fr)_3rem] lg:gap-x-3 lg:px-4"
-          : "grid grid-cols-[minmax(0,1fr)_3rem] items-center gap-x-2 rounded-xl border border-transparent px-2 py-2 transition hover:bg-white/[0.03] sm:grid-cols-[minmax(8.5rem,auto)_minmax(0,1fr)_3rem] sm:gap-x-3 sm:px-2.5";
-        row.className = layoutClasses;
-
-        const labelBtn = document.createElement("button");
-        labelBtn.type = "button";
-        labelBtn.title = `Set ${unit.id} (${unit.name}) as input unit`;
-        labelBtn.className = "col-start-1 row-start-1 flex min-h-[3rem] min-w-[3rem] shrink-0 items-center gap-2 justify-self-start rounded-lg px-2 py-1.5 text-left transition hover:bg-white/[0.05] hover:text-indigo-300 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50";
-        labelBtn.innerHTML = `
-          <span class="font-mono text-sm font-semibold text-zinc-100 sm:text-base">${unit.id}</span>
-          <span class="text-xs text-zinc-400 sm:text-sm">${unit.name}</span>
-        `;
-        labelBtn.addEventListener("click", () => {
-          const currentUnit = unitSelect.value;
-          if (currentUnit === unit.id) {
-            if (isFinePointer()) valueInput.focus();
-            return;
-          }
-          unitSelect.value = unit.id;
-          update();
-          if (isFinePointer()) {
-            valueInput.focus();
-          }
-        });
-
-        const valEl = document.createElement("span");
-        valEl.className = isBase
-          ? "result-value col-start-1 row-start-2 min-w-0 px-2 pb-1 pt-0.5 font-mono font-medium text-zinc-100 tabular-nums lg:col-start-2 lg:row-start-1 lg:px-0 lg:py-0 lg:text-right"
-          : "result-value col-start-1 row-start-2 min-w-0 px-2 pb-1 pt-0.5 font-mono font-medium text-zinc-100 tabular-nums sm:col-start-2 sm:row-start-1 sm:px-0 sm:py-0 sm:text-right";
-        valEl.textContent = "—";
-
-        const copyBtn = createCopyButton(unit.id);
-        if (isBase) {
-          copyBtn.classList.add("lg:col-start-3", "lg:row-span-1", "lg:row-start-1");
-        } else {
-          copyBtn.classList.add("sm:col-start-3", "sm:row-span-1", "sm:row-start-1");
-        }
-
-        copyBtn.addEventListener("click", async () => {
-          const textToCopy = copyBtn.dataset.copy;
-          if (!textToCopy || copyBtn.disabled) return;
-          try {
-            await copyText(textToCopy);
-            copyBtn.classList.add("copied");
-            liveRegion.textContent = `Copied ${textToCopy} ${unit.id}`;
-            if (copyTimers.has(copyBtn)) {
-              clearTimeout(copyTimers.get(copyBtn));
-            }
-            const timer = setTimeout(() => {
-              copyBtn.classList.remove("copied");
-            }, 1400);
-            copyTimers.set(copyBtn, timer);
-          } catch {
-            liveRegion.textContent = "Unable to copy to clipboard";
-          }
-        });
-
-        row.appendChild(labelBtn);
-        row.appendChild(valEl);
-        row.appendChild(copyBtn);
-
-        rowRefs.set(unit.id, { rowEl: row, valEl, copyBtn, isBase });
-        return row;
-      }
-
-      // Build Base Units strip (bit, Byte)
-      UNITS.filter((u) => u.group === "base").forEach((unit) => {
-        baseUnitsContainer.appendChild(buildUnitRow(unit, true));
-      });
-
-      // Build Results Grid
-      GROUPS.forEach((group) => {
-        const card = document.createElement("article");
-        card.id = `group-${group.id}`;
-        card.className = "scroll-mt-24 rounded-2xl border border-borderSubtle bg-surface/90 p-3 shadow-xl shadow-black/30 transition hover:border-borderStrong sm:p-5";
-
-        const header = document.createElement("div");
-        header.className = "mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-1 pb-3";
-        header.innerHTML = `
-          <div class="flex min-w-0 items-center gap-2">
-            <span class="h-2.5 w-2.5 shrink-0 rounded-full ${group.dotClass}"></span>
-            <h2 class="text-base font-semibold text-zinc-100">${group.title}</h2>
-          </div>
-          <span class="rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${group.badgeClass}">${group.badge}</span>
-        `;
-
-        const list = document.createElement("div");
-        list.className = "space-y-2";
-        UNITS.filter((u) => u.group === group.id).forEach((unit) => {
-          list.appendChild(buildUnitRow(unit, false));
-        });
-
-        card.appendChild(header);
-        card.appendChild(list);
-        cardsGrid.appendChild(card);
-      });
-
-      // Track active section in mobile bottom nav bar while scrolling
-      if ("IntersectionObserver" in window) {
-        const observedIds = ["converter", "group-decimalBytes", "group-decimalBits", "howItWorks"];
-        const sectionObserver = new IntersectionObserver(
-          (entries) => {
-            const visible = entries
-              .filter((entry) => entry.isIntersecting)
-              .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-            if (visible.length > 0) {
-              setActiveBottomNav(visible[0].target.id);
-            }
-          },
-          {
-            rootMargin: "-25% 0px -55% 0px",
-            threshold: 0
-          }
-        );
-
-        observedIds.forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) sectionObserver.observe(el);
-        });
-      }
-
-      function highlightActivePreset(rawVal, unitId) {
-        const trimmed = rawVal.trim().replace(/,/g, "");
-        presetButtons.forEach(({ btn, preset }) => {
-          const isActive = trimmed === preset.value && unitId === preset.unit;
-          btn.classList.toggle("border-indigo-500/60", isActive);
-          btn.classList.toggle("bg-indigo-500/15", isActive);
-          btn.classList.toggle("text-indigo-200", isActive);
-          btn.classList.toggle("border-white/[0.08]", !isActive);
-          btn.classList.toggle("bg-zinc-900/70", !isActive);
-          btn.classList.toggle("text-zinc-200", !isActive);
-        });
-      }
-
-      function setEmptyOutputs() {
-        UNITS.forEach((unit) => {
-          const ref = rowRefs.get(unit.id);
-          ref.valEl.textContent = "—";
-          ref.valEl.title = "";
-          ref.copyBtn.dataset.copy = "";
-          ref.copyBtn.disabled = true;
-        });
-      }
-
-      function update() {
-        const raw = valueInput.value;
-        const fromUnitId = unitSelect.value;
-        const fromUnit = UNIT_MAP.get(fromUnitId);
-
-        const isEmpty = raw.length === 0;
-        clearBtn.classList.toggle("invisible", isEmpty);
-        clearBtn.classList.toggle("pointer-events-none", isEmpty);
-        clearBtn.disabled = isEmpty;
-
-        highlightActivePreset(raw, fromUnitId);
-
-        // Highlight active input unit row
-        UNITS.forEach((unit) => {
-          const ref = rowRefs.get(unit.id);
-          const isActive = unit.id === fromUnitId;
-          if (ref.isBase) {
-            ref.rowEl.classList.toggle("border-indigo-500/50", isActive);
-            ref.rowEl.classList.toggle("bg-indigo-500/10", isActive);
-            ref.rowEl.classList.toggle("border-borderSubtle", !isActive);
-            ref.rowEl.classList.toggle("bg-surface/80", !isActive);
-          } else {
-            ref.rowEl.classList.toggle("bg-indigo-500/10", isActive);
-            ref.rowEl.classList.toggle("border-indigo-500/30", isActive);
-            ref.rowEl.classList.toggle("border-transparent", !isActive);
-          }
-        });
-
-        const parsed = parseToRational(raw);
-        if (parsed.status !== "ok") {
-          setEmptyOutputs();
-          statusMessage.className = "min-w-0 font-mono tabular-nums [overflow-wrap:anywhere] " + (parsed.status === "empty" ? "text-zinc-400" : "text-amber-400");
-          if (parsed.status === "empty") {
-            statusMessage.textContent = "Enter a value above to see all conversions.";
-          } else if (parsed.status === "negative") {
-            statusMessage.textContent = "Data sizes cannot be negative. Enter 0 or a positive number.";
-          } else if (parsed.status === "overflow") {
-            statusMessage.textContent = "Number is too large or has too many digits to calculate safely.";
-          } else {
-            statusMessage.textContent = "Enter a valid number (for example: 100, 4.7, or 1e6).";
-          }
-          return;
-        }
-
-        // Convert to exact base unit: bits
-        const totalBitsNum = parsed.num * fromUnit.bits;
-        const totalBitsDen = parsed.den;
-
-        const baseBitsFormatted = formatRational(totalBitsNum, totalBitsDen);
-        const baseBytesFormatted = formatRational(totalBitsNum, totalBitsDen * BYTE);
-
-        statusMessage.className = "min-w-0 font-mono text-zinc-300 tabular-nums [overflow-wrap:anywhere]";
-        statusMessage.textContent = `Base: ${baseBitsFormatted.display} bits = ${baseBytesFormatted.display} Bytes`;
-
-        // Divide exact bits by each target unit's bit value
-        UNITS.forEach((targetUnit) => {
-          const ref = rowRefs.get(targetUnit.id);
-          const result = formatRational(totalBitsNum, totalBitsDen * targetUnit.bits);
-          ref.valEl.textContent = result.display;
-          ref.valEl.title = `${result.copyValue} ${targetUnit.id}`;
-          ref.copyBtn.dataset.copy = result.copyValue;
-          ref.copyBtn.disabled = false;
-        });
-      }
-
-      // Event Listeners
-      valueInput.addEventListener("input", update);
-      unitSelect.addEventListener("change", update);
-      clearBtn.addEventListener("click", () => {
-        valueInput.value = "";
-        update();
-        valueInput.focus();
-      });
-
-      // Press "/" anywhere outside inputs to focus value box
-      document.addEventListener("keydown", (event) => {
-        if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
-        const tag = document.activeElement?.tagName;
-        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-        event.preventDefault();
-        valueInput.focus();
-        valueInput.select();
-      });
-
-      // Initial render (100 MB)
-      update();
-    })();
-  </script>
+  </main>
 </body>
 </html>
